@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>智能公厕系统</title>
+    <style>
+        .all-toilet{
+            width: 100vw;
+            height: 100vh;
+            background: midnightblue;
+            position: relative;
+            background: linear-gradient(135deg, #021b36 0%, #062a54 50%, #001529 100%);
+            animation: bgPulse 10s ease-in-out infinite alternate; /* 背景自身也有微弱的脉动 */
+            overflow: hidden;
+        }
+        @keyframes bgPulse {
+            0% { background-position: 0% 50%; }
+            100%{ background-position: 100% 50%; }
+        }
+        body::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%; /* 初始位置在屏幕左侧外 */
+            width: 50%;
+            height: 100%;
+            /* 创建一个中间亮、两边透明的光束 */
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.15), transparent);
+            /* 让光束边缘更柔和 */
+            filter: blur(20px);
+            animation: scanBeam 10s linear infinite; /* 定义扫描动画 */
+            pointer-events: none; /* 确保光束不影响页面点击交互 */
+        }
+
+        /* 扫描光束的移动动画 */
+        @keyframes scanBeam {
+            0% { left: -100%; }
+            50% { left: 200%; }
+            100% { left: -100%; }
+        }
+        .man-toilet{
+            position: absolute;
+            left: 0%;
+            width: 30%;
+            height: 100%;
+        }
+        .woman-toilet{
+            position: absolute;
+            right:0%;
+            width: 30%;
+            height: 100%;
+        }
+        .toilet-display{
+            position: absolute;
+            left:30% ;
+            width: 40%;
+            height: 70%;
+        }
+        .other{
+            position: absolute;
+            left:30% ;
+            width: 40%;
+            top:70%;
+            height: 30%;
+        }
+        .man-img1{
+            position: absolute;
+            top:20px;
+            left:20px;
+        }
+        .man-img2{
+            position: absolute;
+            top:34%;
+            left:34%;
+            width: 32px;
+            height: 32px;
+        }
+        .man-img3{
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            top:33%;
+            left:62%;
+        }
+        .woman-img1{
+            position: absolute;
+            top:20px;
+            right: 20px;
+        }
+        .woman-img2{
+            position: absolute;
+            top:34%;
+            right:34%;
+            width: 32px;
+            height: 32px;
+        }
+        .woman-img3{
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            top:33%;
+            right:62%;
+        }
+        .text-man1{
+            color: #23a6d5;
+            font-size: 30px;
+            position: absolute;
+            top:7%;
+            left:45%
+        }
+        .text-man2{
+            color: #23a6d5;
+            font-size: 20px;
+            position: absolute;
+            top:12%;
+            left:53%;
+        }
+        .text-man3{
+            color: white;
+        }
+        .text-man4{
+            color: deepskyblue;
+            position: absolute;
+            left:25px;
+            font-size: 20px;
+        }
+        .text1{
+            color: white;
+
+        }
+        .man1{
+            position: absolute;
+            top:38%;
+            left:30%;
+        }
+        .man2{
+            position: absolute;
+            top:38%;
+            left:60%;
+        }
+        .man3{
+            background-color: dodgerblue;
+            display: flex;
+            position: absolute;
+            border-radius: 4px;
+            border: 1px solid #00eaff;
+            padding: 4px 12px;
+            width: 50%;
+            top:45%;
+            left:20%;
+            box-shadow:
+                    inset 0 0 5px #00eaff,
+                    0 0 8px #00eaff;
+        }
+        .woman1{
+            position: absolute;
+            top:38%;
+            right:30%;
+        }
+        .woman2{
+            position: absolute;
+            top:38%;
+            right:60%;
+        }
+
+        .css1{
+            background-color: dodgerblue;
+            display: flex;
+            position: absolute;
+            border-radius: 4px;
+            border: 1px solid #00eaff;
+            padding: 4px 12px;
+            top:17%;
+            left:42%;
+            box-shadow:
+                    inset 0 0 5px #00eaff,
+                    0 0 8px #00eaff;
+        }
+        .css2{
+            background-color: dodgerblue;
+            display: flex;
+            position: absolute;
+            border-radius: 4px;
+            border: 1px solid #00eaff;
+            padding: 4px 12px;
+            top:17%;
+            left:62%;
+            box-shadow:
+                    inset 0 0 5px #00eaff,
+                    0 0 8px #00eaff;
+        }
+        .css3{
+            background-color: dodgerblue;
+            display: flex;
+            position: absolute;
+            border-radius: 4px;
+            border: 1px solid #00eaff;
+            padding: 4px 12px;
+            top:17%;
+            right:62%;
+            box-shadow:
+                    inset 0 0 5px #00eaff,
+                    0 0 8px #00eaff;
+        }
+        .css4{
+            background-color: dodgerblue;
+            display: flex;
+            position: absolute;
+            border-radius: 4px;
+            border: 1px solid #00eaff;
+            padding: 4px 12px;
+            top:17%;
+            right:42%;
+            box-shadow:
+                    inset 0 0 5px #00eaff,
+                    0 0 8px #00eaff;
+        }
+        .css5{
+            background-color: dodgerblue;
+            display: flex;
+            position: absolute;
+            border-radius: 4px;
+            border: 1px solid #00eaff;
+            padding: 4px 12px;
+            width: 50%;
+            top:28%;
+            left:30%;
+            box-shadow:
+                    inset 0 0 5px #00eaff,
+                    0 0 8px #00eaff;
+        }
+        .css6{
+            background-color: dodgerblue;
+            display: flex;
+            position: absolute;
+            border-radius: 4px;
+            border: 1px solid #00eaff;
+            padding: 4px 12px;
+            width: 50%;
+            top:28%;
+            right:30%;
+            box-shadow:
+                    inset 0 0 5px #00eaff,
+                    0 0 8px #00eaff;
+        }
+        .text-woman1{
+            color: deeppink;
+            font-size: 30px;
+            position: absolute;
+            top:7%;
+            right:45%
+        }
+        .text-woman2{
+            color: deeppink;
+            font-size: 20px;
+            position: absolute;
+            top:12%;
+            right:50%;
+        }
+        .text-woman3{
+            color: white;
+        }
+        .text-woman4{
+            color: deepskyblue;
+            position: absolute;
+            right:25px;
+            font-size: 20px;
+        }
+        .man-data1{
+            display: flex;
+            position: absolute;
+            top:54%;
+            left:25%;
+            flex-direction: column;
+            row-gap: 10px;
+            font-size: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+        .man-data{
+            display: flex;
+            position: absolute;
+            margin-right:10px;
+            top:52%;
+            left:10%;
+            flex-direction: column;
+            row-gap: 30px;
+        }
+        .man-data2{
+            display: flex;
+            position: absolute;
+            color: #4a78c2;
+            flex-direction: column;
+            top:53%;
+            left:60%;
+            font-size: 32px;
+            row-gap: 30px;
+            justify-content: center;
+            align-items: center;
+        }
+        .man-data3{
+            display: flex;
+            position: absolute;
+            flex-direction: column;
+            top:53%;
+            left:80%;
+            font-size: 28px;
+            row-gap: 35px;
+            color: white;
+        }
+        .woman-data1{
+            display: flex;
+            position: absolute;
+            top:54%;
+            left:25%;
+            flex-direction: column;
+            row-gap: 10px;
+            font-size: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+        .woman-data{
+            display: flex;
+            position: absolute;
+            margin-right:10px;
+            top:52%;
+            left:10%;
+            flex-direction: column;
+            row-gap: 30px;
+        }
+        .woman-data2{
+            display: flex;
+            position: absolute;
+            color: #4a78c2;
+            flex-direction: column;
+            top:53%;
+            left:60%;
+            font-size: 32px;
+            row-gap: 30px;
+            justify-content: center;
+            align-items: center;
+        }
+        .woman-data3{
+            display: flex;
+            position: absolute;
+            flex-direction: column;
+            top:53%;
+            left:80%;
+            font-size: 28px;
+            row-gap: 35px;
+            color: white;
+        }
+        .data-img1{
+            width: 50px;
+            height: 50px;
+        }
+        .data-img2{
+            width: 50px;
+            height: 50px;
+        }
+        .data-img3{
+            width: 50px;
+            height: 50px;
+        }
+        .data-img4{
+            width: 50px;
+            height: 50px;
+        }
+        .data-img5{
+            width: 40px;
+            height: 40px;
+        }
+        .text-man5{
+            color:white;
+        }
+        .text-woman5{
+            color:white;
+        }
+        .all-data-man{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .all-data-woman{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+    <style>
+        .stall-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 40px);
+            gap: 8px;
+            margin-bottom: 10px;
+            margin-right: 20px;
+        }
+        .stall {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+        }
+
+        .free { background-color: #4CAF50; }
+        .occupied { background-color: #F44336; }
+
+        .stats {
+            font-size: 14px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .restroom-card1{
+            position: absolute;
+            top:30%;
+            left:20%;
+        }
+        .restroom-card2{
+            position: absolute;
+            top:30%;
+            right:20%;
+        }
+    </style>
+    <style>
+        .img1{
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            left: 10%;
+            top: 10%;
+        }
+        .img2{
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            left: 10%;
+            top: 40%;
+        }
+        .text2{
+        }
+        .text3{
+        }
+        .text4{
+            position: absolute;
+            left:1%;
+            top:10%;
+            font-size: 18px;
+            color: white;
+        }
+        .text5{
+            position: absolute;
+            left:1%;
+            top:40%;
+            font-size: 18px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<!--男厕所-->
+
+<div class="all-toilet">
+    <div class="man-toilet">
+        <img src="photo/man.png" class="man-img1">
+        <text class="text-man1">
+            男洗手间
+        </text>
+        <text  class="text-man2">
+            MEN
+        </text>
+        <div class="css1">
+            <text class="text1">
+                空闲 :
+                14
+            </text>
+        </div>
+        <div class="css2">
+            <text class="text1">
+                占用 :
+                14
+            </text>
+        </div>
+        <div class="css5">
+            <text class="text1">
+                客流统计
+            </text>
+        </div>
+        <img src="photo/one-people.png" class="man-img2">
+        <div class="man1">
+            <text class="text-man3">
+                今日客流
+            </text>
+            <br/>
+            <text class="text-man4">
+                1
+            </text>
+        </div>
+        <img src="photo/much-people.png" class="man-img3">
+        <div class="man2">
+            <text class="text-man3">
+                累积客流
+            </text>
+            <br/>
+            <text class="text-man4">
+                5
+            </text>
+        </div>
+        <div class="man3">
+            <text class="text-man5">
+                男厕所环境统计
+            </text>
+        </div>
+        <div class="all-data-man">
+            <div class="man-data">
+                <img src="photo/temp.png" class="data-img1">
+                <img src="photo/humi.png" class="data-img2">
+                <img src="photo/NH3.png" class="data-img3">
+                <img src="photo/H2S.png" class="data-img4">
+                <img src="photo/PM2.5.png" class="data-img5">
+            </div>
+            <div class="man-data1">
+                <text class="text-man5">
+                    温度
+                </text><br/>
+                <text class="text-man5">
+                    湿度
+                </text><br/>
+                <text class="text-man5">
+                    氨气
+                </text><br/>
+                <text class="text-man5">
+                    硫化氢
+                </text> <br/>
+                <text class="text-man5">
+                    PM2.5
+                </text>
+            </div>
+            <div class="man-data2">
+                <text>
+                    1
+                </text>
+                <text>
+                    2
+                </text>
+                <text>
+                    3
+                </text>
+                <text>
+                    4
+                </text>
+                <text>
+                    5
+                </text>
+            </div>
+            <div class="man-data3">
+                <text>
+                    ℃
+                </text>
+                <text>
+                    %
+                </text>
+                <text>
+                    ppm
+                </text>
+                <text>
+                    ppm
+                </text>
+                <text>
+                    ug/m³
+                </text>
+            </div>
+        </div>
+    </div>
+
+<!--    中间-->
+
+    <div class="toilet-display">
+            <!-- 男厕所卡片 -->
+            <div class="restroom-card1">
+                <div id="menGrid" class="stall-grid"></div>
+            </div>
+
+            <!-- 女厕所卡片 -->
+            <div class="restroom-card2">
+                <div id="womenGrid" class="stall-grid"></div>
+            </div>
+    </div>
+
+    <!--    女厕所-->
+    <div class="woman-toilet">
+        <img src="photo/woman.png" class="woman-img1">
+        <text class="text-woman1">
+            女洗手间
+        </text>
+        <text  class="text-woman2">
+            MOMEN
+        </text>
+        <div class="css3">
+            <text class="text1">
+                空闲 :
+                1
+            </text>
+        </div>
+        <div class="css4">
+            <text class="text1">
+                占用 :
+                2
+            </text>
+        </div>
+        <div class="css6">
+            <text class="text1">
+                客流统计
+            </text>
+        </div>
+        <img src="photo/one-people.png" class="woman-img2">
+        <div class="woman1">
+            <text class="text-woman3">
+                今日客流
+            </text>
+            <br/>
+            <text class="text-woman4">
+                1
+            </text>
+        </div>
+        <img src="photo/much-people.png" class="woman-img3">
+        <div class="woman2">
+            <text class="text-woman3">
+                累积客流
+            </text>
+            <br/>
+            <text class="text-woman4">
+                5
+            </text>
+        </div>
+        <div class="man3">
+            <text class="text-man5">
+                女厕所环境统计
+            </text>
+        </div>
+        <div class="all-data-woman">
+            <div class="woman-data">
+                <img src="photo/temp.png" class="data-img1">
+                <img src="photo/humi.png" class="data-img2">
+                <img src="photo/NH3.png" class="data-img3">
+                <img src="photo/H2S.png" class="data-img4">
+                <img src="photo/PM2.5.png" class="data-img5">
+            </div>
+            <div class="woman-data1">
+                <text class="text-woman5">
+                    温度
+                </text><br/>
+                <text class="text-woman5">
+                    湿度
+                </text><br/>
+                <text class="text-woman5">
+                    氨气
+                </text><br/>
+                <text class="text-woman5">
+                    硫化氢
+                </text> <br/>
+                <text class="text-woman5">
+                    PM2.5
+                </text>
+            </div>
+            <div class="woman-data2">
+                <text>
+                    1
+                </text>
+                <text>
+                    2
+                </text>
+                <text>
+                    3
+                </text>
+                <text>
+                    4
+                </text>
+                <text>
+                    5
+                </text>
+            </div>
+            <div class="woman-data3">
+                <text>
+                    ℃
+                </text>
+                <text>
+                    %
+                </text>
+                <text>
+                    ppm
+                </text>
+                <text>
+                    ppm
+                </text>
+                <text>
+                    ug/m³
+                </text>
+            </div>
+        </div>
+    </div>
+
+<!--    其他-->
+
+    <div class="other">
+        <div class='text2'>
+            <img src="photo/red.png" class='img1'>
+            <text class="text4">
+               占用:
+            </text>
+        </div>
+        <div class='text3'>
+            <img src="photo/green.png " class="img2">
+            <text class="text5">
+                空闲:
+            </text>
+        </div>
+        <div class='video'>
+            <video src=""></video>
+        </div>
+    </div>
+</div>
+<script>
+    // 假设后端接口返回: [true, false, false, true, ...]  (true=占用, false=空闲)
+    const API_URL = '/api/stall-status';  // 替换成你的后端地址
+    const manMockData=Array(14).fill().map(() => Math.random() < 0.3);
+    const womanMockData=Array(14).fill().map(() => Math.random() < 0.3);
+
+    function renderStalls(containerId, data, freeSpanId, occupiedSpanId) {
+        const grid = document.getElementById(containerId);
+        grid.innerHTML = '';
+
+        let free = 0;
+        for (let i = 0; i < data.length; i++) {
+            const isOccupied = data[i];
+            const div = document.createElement('div');
+            div.className = `stall ${isOccupied ? 'occupied' : 'free'}`;
+            grid.appendChild(div);
+            if (!isOccupied) free++;
+        }
+
+        // document.getElementById(freeSpanId).textContent = free;
+        // document.getElementById(occupiedSpanId).textContent = data.length - free;
+    }
+
+    // 渲染男厕
+    renderStalls('menGrid', manMockData, 'menFree', 'menOccupied');
+
+    // 渲染女厕
+    renderStalls('womenGrid', womanMockData, 'womenFree', 'womenOccupied');
+
+
+    // 每3秒自动刷新
+    setInterval(fetchAndRender, 3000);
+</script>
+</body>
+</html>
